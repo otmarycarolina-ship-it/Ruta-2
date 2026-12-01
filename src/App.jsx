@@ -370,6 +370,7 @@ const App = () => {
 
   const { horas, minutos, totalMinutos } = calcularTotales();
 
+  // --- CÁLCULO MATEMÁTICO REAL CON ARRASTRE DE DÉFICIT ACUMULADO ---
   const calcularPromedioDiario = () => {
     const metaMinutos = (currentData.meta || 1) * 60;
     const minutosFaltantes = Math.max(0, metaMinutos - totalMinutos);
@@ -582,24 +583,20 @@ const App = () => {
 
       <div className="max-w-5xl mx-auto relative z-10">
         <header className="text-center mb-10">
-          <div className={`inline-flex items-center justify-center p-3 rounded-full ${t.primaryLight} mb-3 shadow-sm transition-colors animate-bounce`}>
-            <svg
-              width="42"
-              height="42"
-              viewBox="0 0 100 100"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className={temaActual === 'gradienteEstatico' ? "text-[#7a57d1]" : t.primary}
-            >
-              <circle cx="50" cy="50" r="38" stroke="currentColor" strokeWidth="9.5" />
-              <circle cx="37.5" cy="41.5" r="5.5" fill="currentColor" />
-              <circle cx="62.5" cy="41.5" r="5.5" fill="currentColor" />
-              <path
-                d="M 35.5 56 Q 50 71.5 64.5 56"
-                stroke="currentColor"
-                strokeWidth="9.5"
-                strokeLinecap="round"
-              />
+          <div className="inline-flex items-center justify-center mb-3 shadow-sm animate-bounce rounded-full">
+            <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              {/* Círculo de fondo suave */}
+              <circle cx="50" cy="50" r="40" fill="#F4EFFF" />
+              
+              {/* Borde del rostro */}
+              <circle cx="50" cy="50" r="23" stroke="#7A4FE4" strokeWidth="5.5" />
+              
+              {/* Ojos (distancia y tamaño) */}
+              <circle cx="43" cy="42" r="3" fill="#7A4FE4" />
+              <circle cx="57" cy="42" r="3" fill="#7A4FE4" />
+              
+              {/* Boca sonriente */}
+              <path d="M 39 53 Q 50 63 61 53" stroke="#7A4FE4" strokeWidth="5.5" strokeLinecap="round" fill="none" />
             </svg>
           </div>
           <h1 className="text-3xl md:text-5xl font-extrabold text-slate-800 tracking-tight">
