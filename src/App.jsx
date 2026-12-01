@@ -567,12 +567,27 @@ const App = () => {
       fileReader.onload = (e) => {
         try {
           const parsedData = JSON.parse(e.target.result);
-          if (parsedData.datosMensuales) setDatosMensuales(parsedData.datosMensuales);
-          if (parsedData.estudiantesGlobales) setEstudiantesGlobales(parsedData.estudiantesGlobales);
-          if (parsedData.temaActual) setTemaActual(parsedData.temaActual);
-          alert("¡Datos restaurados con éxito!");
+          if (parsedData && typeof parsedData === 'object' && (parsedData.datosMensuales || parsedData.estudiantesGlobales || parsedData.temaActual)) {
+            if (parsedData.datosMensuales) {
+              setDatosMensuales(parsedData.datosMensuales);
+              localStorage.setItem('sakura_data_v7', JSON.stringify(parsedData.datosMensuales));
+            }
+            if (parsedData.estudiantesGlobales) {
+              setEstudiantesGlobales(parsedData.estudiantesGlobales);
+              localStorage.setItem('sakura_estudiantes_v1', JSON.stringify(parsedData.estudiantesGlobales));
+            }
+            if (parsedData.temaActual && temas[parsedData.temaActual]) {
+              setTemaActual(parsedData.temaActual);
+              localStorage.setItem('sakura_theme', parsedData.temaActual);
+            }
+            alert("¡Datos restaurados con éxito!");
+          } else {
+            alert("El archivo seleccionado no es un respaldo válido.");
+          }
         } catch (error) {
           alert("Error al leer el archivo de respaldo.");
+        } finally {
+          event.target.value = '';
         }
       };
     }
@@ -583,9 +598,7 @@ const App = () => {
     return hoy.getDate() === dia && hoy.getMonth() === mesIndice && hoy.getFullYear() === anioActual;
   };
 
-  const metaMinutosTotal = (currentData.meta || 1) * 60;
-  const metaCumplida = totalMinutos >= metaMinutosTotal;
-  const porcentaje = Math.min(100, (totalMinutos / metaMinutosTotal) * 100);
+  const porcentaje = Math.min(100, (totalMinutos / ((currentData.meta || 1) * 60)) * 100);
 
   return (
     <div className={`min-h-screen ${t.bgOverlay} p-4 md:p-10 font-sans text-slate-700 relative overflow-x-hidden transition-all duration-700`}>
@@ -596,11 +609,11 @@ const App = () => {
         ></div>
       )}
 
-      {/* BOTONES DISCRETOS Y SUTILES EN LA ESQUINITA SUPERIOR IZQUIERDA */}
-      <div className="fixed top-3 left-3 md:top-5 md:left-5 z-[100] flex gap-2 opacity-50 hover:opacity-100 transition-opacity">
+      {/* BOTONES DISCRETOS Y SUTILES EN LA ESQUINA SUPERIOR IZQUIERDA */}
+      <div className="fixed top-4 left-4 z-[100] flex gap-2 opacity-50 hover:opacity-100 transition-opacity">
         <button 
           onClick={exportarDatos} 
-          className="p-2 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
+          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
           title="Guardar copia de seguridad"
         >
           <Download size={14} />
@@ -609,7 +622,7 @@ const App = () => {
         
         <button 
           onClick={() => fileInputRef.current && fileInputRef.current.click()} 
-          className="p-2 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
+          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
           title="Restaurar copia de seguridad"
         >
           <Upload size={14} />
@@ -619,7 +632,7 @@ const App = () => {
           type="file" 
           ref={fileInputRef} 
           onChange={importarDatos} 
-          accept=".json" 
+          accept=".json,application/json" 
           className="hidden" 
         />
       </div>
@@ -664,30 +677,15 @@ const App = () => {
           <div className={`p-6 rounded-[2.5rem] shadow-lg text-white flex flex-col justify-center relative overflow-hidden transition-all duration-700 ${t.primaryBg}`}>
             <div className="absolute -right-4 -top-4 opacity-20 pointer-events-none"><Target size={110} /></div>
             <span className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-2 z-10">Meta Mensual</span>
-            {metaCumplida ? (
-              <div className="flex items-center justify-between gap-2 z-10">
-                <span className="text-xl md:text-2xl font-black uppercase tracking-wide leading-tight">
-                  COMPLETO META CUMPLIDA
-                </span>
-                <input 
-                  type="number" 
-                  value={currentData.meta} 
-                  onChange={(e) => updateCurrentMonth({ meta: Math.max(1, Number(e.target.value)) })} 
-                  className="bg-white/20 w-16 text-sm font-black rounded-xl py-1.5 text-center focus:outline-none placeholder-white/50 transition-all focus:bg-white/30 flex-shrink-0"
-                  title="Cambiar meta en horas"
-                />
-              </div>
-            ) : (
-              <div className="flex items-center gap-3 z-10">
-                <input 
-                  type="number" 
-                  value={currentData.meta} 
-                  onChange={(e) => updateCurrentMonth({ meta: Math.max(1, Number(e.target.value)) })} 
-                  className="bg-white/20 w-24 text-3xl font-black rounded-xl text-center focus:outline-none placeholder-white/50 transition-all focus:bg-white/30"
-                />
-                <span className="text-lg font-bold">horas</span>
-              </div>
-            )}
+            <div className="flex items-center gap-3 z-10">
+              <input 
+                type="number" 
+                value={currentData.meta} 
+                onChange={(e) => updateCurrentMonth({ meta: Math.max(1, Number(e.target.value)) })} 
+                className="bg-white/20 w-24 text-3xl font-black rounded-xl text-center focus:outline-none placeholder-white/50 transition-all focus:bg-white/30"
+              />
+              <span className="text-lg font-bold">horas</span>
+            </div>
           </div>
         </div>
 
@@ -891,7 +889,7 @@ const App = () => {
                 {/* RITMO SEMANAL EQUITATIVO */}
                 <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center justify-center transition-all hover:shadow-inner">
                   <p className="text-[9px] font-bold text-slate-400 uppercase mb-0.5">Ritmo Semanal</p>
-                  <p className={`text-base font-black ${t.primary} transition-colors line-clamp-1`}>
+                  <p className={`text-xs font-black ${t.primary} transition-colors text-center leading-tight`}>
                     {calcularRitmoSemanal()}
                   </p>
                 </div>
