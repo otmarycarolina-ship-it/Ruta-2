@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Calendar as CalendarIcon, Clock, BookOpen, Trash2, Target, 
   Timer, ChevronRight, ChevronLeft, UserPlus, Send, X, Play, Pause, RotateCcw,
-  Palette, CheckCircle2, Bookmark, Download, Upload
+  Palette, CheckCircle2, Bookmark, Download, Upload, Calculator, HelpCircle
 } from 'lucide-react';
 
 const App = () => {
@@ -15,7 +15,6 @@ const App = () => {
       primary: "text-gradient bg-gradient-to-r from-[#7a57d1] to-[#e44d9b] bg-clip-text text-transparent font-black",
       primaryBg: "bg-gradient-to-r from-[#7a57d1] to-[#e44d9b]",
       primaryLight: "bg-purple-50",
-      logoBg: "#F4EFFF",
       primaryBorder: "border-purple-100",
       accent: "text-[#e44d9b]",
       accentBg: "bg-gradient-to-r from-purple-50 via-pink-50 to-rose-50",
@@ -35,7 +34,6 @@ const App = () => {
       primary: "text-pink-400",
       primaryBg: "bg-pink-400",
       primaryLight: "bg-pink-50/80",
-      logoBg: "#FDF2F8",
       primaryBorder: "border-pink-100",
       accent: "text-pink-400",
       accentBg: "bg-pink-50",
@@ -55,7 +53,6 @@ const App = () => {
       primary: "text-pink-600",
       primaryBg: "bg-pink-600",
       primaryLight: "bg-pink-50",
-      logoBg: "#FCE7F3",
       primaryBorder: "border-pink-200",
       accent: "text-pink-500",
       accentBg: "bg-pink-100",
@@ -75,7 +72,6 @@ const App = () => {
       primary: "text-rose-600",
       primaryBg: "bg-rose-600",
       primaryLight: "bg-rose-50",
-      logoBg: "#FFE4E6",
       primaryBorder: "border-rose-200",
       accent: "text-rose-500",
       accentBg: "bg-rose-100",
@@ -95,7 +91,6 @@ const App = () => {
       primary: "text-orange-600",
       primaryBg: "bg-orange-600",
       primaryLight: "bg-orange-50",
-      logoBg: "#FFEDD5",
       primaryBorder: "border-orange-200",
       accent: "text-orange-500",
       accentBg: "bg-orange-100",
@@ -115,7 +110,6 @@ const App = () => {
       primary: "text-amber-500",
       primaryBg: "bg-amber-500",
       primaryLight: "bg-amber-50",
-      logoBg: "#FEF3C7",
       primaryBorder: "border-amber-200",
       accent: "text-amber-600",
       accentBg: "bg-amber-100",
@@ -135,7 +129,6 @@ const App = () => {
       primary: "text-amber-800",
       primaryBg: "bg-amber-800",
       primaryLight: "bg-amber-50",
-      logoBg: "#FDE68A",
       primaryBorder: "border-amber-200",
       accent: "text-amber-700",
       accentBg: "bg-amber-100",
@@ -155,7 +148,6 @@ const App = () => {
       primary: "text-emerald-600",
       primaryBg: "bg-emerald-600",
       primaryLight: "bg-emerald-50",
-      logoBg: "#D1FAE5",
       primaryBorder: "border-emerald-200",
       accent: "text-emerald-500",
       accentBg: "bg-emerald-100",
@@ -175,7 +167,6 @@ const App = () => {
       primary: "text-blue-600",
       primaryBg: "bg-blue-600",
       primaryLight: "bg-blue-50",
-      logoBg: "#DBEAFE",
       primaryBorder: "border-blue-200",
       accent: "text-blue-500",
       accentBg: "bg-blue-100",
@@ -195,7 +186,6 @@ const App = () => {
       primary: "text-purple-600",
       primaryBg: "bg-purple-600",
       primaryLight: "bg-purple-50",
-      logoBg: "#F3E8FF",
       primaryBorder: "border-purple-200",
       accent: "text-purple-500",
       accentBg: "bg-purple-100",
@@ -228,6 +218,7 @@ const App = () => {
 
   const [modalNotaDia, setModalNotaDia] = useState(null);
   const [textoNotaInput, setTextoNotaInput] = useState('');
+  const [showPromedioInfo, setShowPromedioInfo] = useState(false);
 
   const fileInputRef = useRef(null);
 
@@ -379,38 +370,40 @@ const App = () => {
 
   const { horas, minutos, totalMinutos } = calcularTotales();
 
-  // --- RITMO SEMANAL EQUITATIVO (4 O 5 SEMANAS CALENDARIO LUNES-DOMINGO) ---
-  const obtenerInfoSemanasMes = () => {
-    const totalSemanas = Math.ceil((primerDiaOffset + totalDiasMes) / 7);
-    const hoyDate = new Date();
-    const esMesActual = hoyDate.getMonth() === mesIndice && hoyDate.getFullYear() === anioActual;
-    const diaReferencia = esMesActual ? hoyDate.getDate() : 1;
-
-    const semanaActual = Math.min(
-      Math.max(Math.ceil((primerDiaOffset + diaReferencia) / 7), 1),
-      totalSemanas
-    );
-
-    const semanasRestantes = Math.max(totalSemanas - semanaActual + 1, 1);
-
-    return { totalSemanas, semanaActual, semanasRestantes };
-  };
-
-  const infoSemanas = obtenerInfoSemanasMes();
-
-  const calcularRitmoSemanal = () => {
+  // --- CÁLCULO MATEMÁTICO REAL CON ARRASTRE DE DÉFICIT ACUMULADO ---
+  const calcularPromedioDiario = () => {
     const metaMinutos = (currentData.meta || 1) * 60;
     const minutosFaltantes = Math.max(0, metaMinutos - totalMinutos);
     if (minutosFaltantes === 0) return "¡Meta cumplida!";
 
-    const { semanasRestantes } = infoSemanas;
-    const minPorSemana = Math.ceil(minutosFaltantes / semanasRestantes);
-    const hReq = Math.floor(minPorSemana / 60);
-    const mReq = minPorSemana % 60;
+    const hoyNum = new Date().getDate();
+    const esMesActual = new Date().getMonth() === mesIndice && new Date().getFullYear() === anioActual;
 
-    if (hReq > 0 && mReq > 0) return `${hReq}h ${mReq}m /sem`;
-    if (hReq > 0) return `${hReq}h /sem`;
-    return `${mReq}m /sem`;
+    const horario = currentData.horarioActividades || {};
+    const diasSalidaProgramados = Object.keys(horario).map(Number).sort((a, b) => a - b);
+
+    if (diasSalidaProgramados.length === 0) {
+      const diasRestantesLibres = Array.from({ length: totalDiasMes }, (_, i) => i + 1).filter(d => !esMesActual || d >= hoyNum);
+      if (diasRestantesLibres.length === 0) return "Sin días restantes";
+      const minPorDia = Math.ceil(minutosFaltantes / diasRestantesLibres.length);
+      const hReq = Math.floor(minPorDia / 60);
+      const mReq = minPorDia % 60;
+      return hReq > 0 && mReq > 0 ? `${hReq}h ${mReq}m /día` : hReq > 0 ? `${hReq}h /día` : `${mReq}m /día`;
+    }
+
+    const diasFuturos = diasSalidaProgramados.filter(d => !esMesActual || d >= hoyNum);
+
+    if (diasFuturos.length === 0) {
+      return minutosFaltantes > 0 ? "¡Meta pendiente!" : "¡Completado!";
+    }
+
+    const minPorDia = Math.ceil(minutosFaltantes / diasFuturos.length);
+    const hReq = Math.floor(minPorDia / 60);
+    const mReq = minPorDia % 60;
+
+    if (hReq > 0 && mReq > 0) return `${hReq}h ${mReq}m /día`;
+    if (hReq > 0) return `${hReq}h /día`;
+    return `${mReq}m /día`;
   };
 
   const updateCurrentMonth = (newData) => {
@@ -519,14 +512,8 @@ const App = () => {
 
   const enviarWhatsApp = () => {
     const mensaje = `📋 *Informe de Servicio* 📋\n\n📅 *Mes:* ${mesActualKey} ${anioActual}\n⏱️ *Horas:* ${horas}h ${minutos}m\n📖 *Cursos Bíblicos:* ${estudiantesVisibles.length}`;
-    const textoCodificado = encodeURIComponent(mensaje);
-    const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-
-    if (esMovil) {
-      window.location.href = `whatsapp://send?text=${textoCodificado}`;
-    } else {
-      window.open(`https://api.whatsapp.com/send?text=${textoCodificado}`, '_blank');
-    }
+    const url = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
+    window.open(url, '_blank');
   };
 
   const cambiarMes = (direccion) => {
@@ -561,21 +548,33 @@ const App = () => {
   };
 
   const importarDatos = (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+
     const fileReader = new FileReader();
-    if (event.target.files && event.target.files[0]) {
-      fileReader.readAsText(event.target.files[0], "UTF-8");
-      fileReader.onload = (e) => {
-        try {
-          const parsedData = JSON.parse(e.target.result);
-          if (parsedData.datosMensuales) setDatosMensuales(parsedData.datosMensuales);
-          if (parsedData.estudiantesGlobales) setEstudiantesGlobales(parsedData.estudiantesGlobales);
-          if (parsedData.temaActual) setTemaActual(parsedData.temaActual);
-          alert("¡Datos restaurados con éxito!");
-        } catch (error) {
-          alert("Error al leer el archivo de respaldo.");
+    fileReader.readAsText(file, "UTF-8");
+    fileReader.onload = (e) => {
+      try {
+        const parsedData = JSON.parse(e.target.result);
+        if (parsedData.datosMensuales) {
+          setDatosMensuales(parsedData.datosMensuales);
+          localStorage.setItem('sakura_data_v7', JSON.stringify(parsedData.datosMensuales));
         }
-      };
-    }
+        if (parsedData.estudiantesGlobales) {
+          setEstudiantesGlobales(parsedData.estudiantesGlobales);
+          localStorage.setItem('sakura_estudiantes_v1', JSON.stringify(parsedData.estudiantesGlobales));
+        }
+        if (parsedData.temaActual && temas[parsedData.temaActual]) {
+          setTemaActual(parsedData.temaActual);
+          localStorage.setItem('sakura_theme', parsedData.temaActual);
+        }
+        alert("¡Datos restaurados con éxito!");
+      } catch (error) {
+        alert("Error al leer el archivo de respaldo.");
+      } finally {
+        event.target.value = '';
+      }
+    };
   };
 
   const hoy = new Date();
@@ -595,25 +594,53 @@ const App = () => {
       )}
 
       <div className="max-w-5xl mx-auto relative z-10">
-        <header className="text-center mb-10">
-          <div className="inline-flex items-center justify-center mb-3 shadow-sm animate-bounce rounded-full transition-colors duration-500">
-            <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Círculo de fondo clarito que cambia según el tema */}
-              <circle cx="50" cy="50" r="40" fill={t.logoBg} className="transition-colors duration-500" />
-              
-              {/* Borde del rostro, ojos y sonrisa menos amplia que cambian de color según el tema */}
-              <g className={`${temaActual === 'gradienteEstatico' ? 'text-[#7a57d1]' : t.primary} transition-colors duration-500`}>
-                <circle cx="50" cy="50" r="23" stroke="currentColor" strokeWidth="5.5" />
-                <circle cx="43" cy="42" r="3" fill="currentColor" />
-                <circle cx="57" cy="42" r="3" fill="currentColor" />
-                <path d="M 41 53 Q 50 61 59 53" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" fill="none" />
-              </g>
+        <header className="text-center mb-8">
+          <div className={`inline-flex items-center justify-center p-3 rounded-full ${t.primaryLight} mb-3 shadow-sm transition-colors animate-bounce`}>
+            {/* LOGO ORIGINAL EXACTAMENTE IGUAL A LA SEGUNDA IMAGEN */}
+            <svg 
+              width="44" 
+              height="44" 
+              viewBox="0 0 100 100" 
+              className={temaActual === 'gradienteEstatico' ? "text-[#7a57d1]" : t.primary}
+            >
+              <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" strokeWidth="8.5" />
+              <circle cx="34" cy="37" r="6.5" fill="currentColor" />
+              <circle cx="66" cy="37" r="6.5" fill="currentColor" />
+              <path d="M 28 58 Q 50 82 72 58" fill="none" stroke="currentColor" strokeWidth="8.5" strokeLinecap="round" />
             </svg>
           </div>
           <h1 className="text-3xl md:text-5xl font-extrabold text-slate-800 tracking-tight">
             Registro de <span className={temaActual === 'gradienteEstatico' ? "bg-gradient-to-r from-[#7a57d1] to-[#e44d9b] bg-clip-text text-transparent font-black" : `${t.primary} transition-colors`}>Servicio</span>
           </h1>
           <p className="text-slate-500 font-medium mt-1 tracking-wide text-sm md:text-base">Organiza tu actividad mensual de forma práctica</p>
+
+          {/* BOTONES DISCRETOS Y SUTILES ARRIBA PARA RESPALDO DE DATOS */}
+          <div className="mt-4 flex items-center justify-center gap-2 opacity-75 hover:opacity-100 transition-opacity">
+            <button 
+              onClick={exportarDatos} 
+              className="px-3 py-1.5 bg-white/85 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1.5 text-[11px] font-medium active:scale-95"
+              title="Guardar copia de seguridad"
+            >
+              <Download size={13} />
+              <span>Guardar copia</span>
+            </button>
+            
+            <button 
+              onClick={() => fileInputRef.current && fileInputRef.current.click()} 
+              className="px-3 py-1.5 bg-white/85 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1.5 text-[11px] font-medium active:scale-95"
+              title="Restaurar copia de seguridad"
+            >
+              <Upload size={13} />
+              <span>Restaurar</span>
+            </button>
+            <input 
+              type="file" 
+              ref={fileInputRef} 
+              onChange={importarDatos} 
+              accept=".json,application/json" 
+              className="hidden" 
+            />
+          </div>
         </header>
 
         {/* NAVEGACIÓN DE MES & META */}
@@ -843,14 +870,42 @@ const App = () => {
                   <p className="text-2xl font-black">{porcentaje.toFixed(0)}%</p>
                 </div>
 
-                {/* RITMO SEMANAL EQUITATIVO */}
-                <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center justify-center transition-all hover:shadow-inner">
-                  <p className="text-[9px] font-bold text-slate-400 uppercase mb-0.5">Ritmo Semanal</p>
+                {/* HERRAMIENTA UTILITARIA DE PROMEDIO CON ARRASTRE */}
+                <div 
+                  onClick={() => setShowPromedioInfo(!showPromedioInfo)}
+                  className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-slate-100 transition-all relative group"
+                  title="Haz clic para ver cómo se calcula"
+                >
+                  <div className="flex items-center gap-1 mb-0.5">
+                    <p className="text-[9px] font-bold text-slate-400 uppercase">Promedio Diario</p>
+                    <HelpCircle size={10} className="text-slate-400" />
+                  </div>
                   <p className={`text-base font-black ${t.primary} transition-colors line-clamp-1`}>
-                    {calcularRitmoSemanal()}
+                    {calcularPromedioDiario()}
                   </p>
                 </div>
               </div>
+
+              {/* POPUP EXPLICATIVO */}
+              {showPromedioInfo && (
+                <div className="mb-6 p-4 bg-purple-50/70 border border-purple-100 rounded-2xl text-left text-xs text-slate-600 animate-in fade-in duration-200 relative">
+                  <button 
+                    onClick={() => setShowPromedioInfo(false)} 
+                    className="absolute top-2 right-2 text-slate-400 hover:text-slate-600"
+                  >
+                    <X size={14} />
+                  </button>
+                  <p className="font-bold text-slate-800 mb-1 flex items-center gap-1">
+                    <Calculator size={14} className={t.primary} /> Promedio con Arrastre de Déficit Inteligente
+                  </p>
+                  <p className="leading-relaxed text-[11px]">
+                    Divide estrictamente las horas que te faltan para tu meta exclusivamente entre los <strong>días de salida programados que te quedan por delante</strong>.
+                  </p>
+                  <p className="leading-relaxed text-[11px] font-semibold mt-1.5 text-slate-700">
+                    💡 Si en algún día de salida hiciste menos horas de las indicadas, ese déficit no se pierde: <strong>se suma automáticamente a las horas restantes</strong> y se reparte de inmediato en tu próxima salida para que alcances la meta de forma exacta y confiable.
+                  </p>
+                </div>
+              )}
 
               <div className="mb-8 bg-slate-100 h-3 rounded-full overflow-hidden p-0.5">
                 <div 
@@ -931,34 +986,6 @@ const App = () => {
             </section>
           </div>
         </div>
-      </div>
-
-      {/* BOTONES DISCRETOS Y SUTILES PARA RESPALDO DE DATOS */}
-      <div className="fixed bottom-6 left-6 z-[100] flex gap-2 opacity-50 hover:opacity-100 transition-opacity">
-        <button 
-          onClick={exportarDatos} 
-          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
-          title="Guardar copia de seguridad"
-        >
-          <Download size={14} />
-          <span className="hidden sm:inline">Guardar copia</span>
-        </button>
-        
-        <button 
-          onClick={() => fileInputRef.current && fileInputRef.current.click()} 
-          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
-          title="Restaurar copia de seguridad"
-        >
-          <Upload size={14} />
-          <span className="hidden sm:inline">Restaurar</span>
-        </button>
-        <input 
-          type="file" 
-          ref={fileInputRef} 
-          onChange={importarDatos} 
-          accept=".json" 
-          className="hidden" 
-        />
       </div>
 
       {/* MODAL ACTIVIDAD DEL DÍA */}
