@@ -583,7 +583,9 @@ const App = () => {
     return hoy.getDate() === dia && hoy.getMonth() === mesIndice && hoy.getFullYear() === anioActual;
   };
 
-  const porcentaje = Math.min(100, (totalMinutos / ((currentData.meta || 1) * 60)) * 100);
+  const metaMinutosTotal = (currentData.meta || 1) * 60;
+  const metaCumplida = totalMinutos >= metaMinutosTotal;
+  const porcentaje = Math.min(100, (totalMinutos / metaMinutosTotal) * 100);
 
   return (
     <div className={`min-h-screen ${t.bgOverlay} p-4 md:p-10 font-sans text-slate-700 relative overflow-x-hidden transition-all duration-700`}>
@@ -593,6 +595,34 @@ const App = () => {
           style={{ backgroundImage: `url('${t.localImg}')` }}
         ></div>
       )}
+
+      {/* BOTONES DISCRETOS Y SUTILES EN LA ESQUINITA SUPERIOR IZQUIERDA */}
+      <div className="fixed top-3 left-3 md:top-5 md:left-5 z-[100] flex gap-2 opacity-50 hover:opacity-100 transition-opacity">
+        <button 
+          onClick={exportarDatos} 
+          className="p-2 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
+          title="Guardar copia de seguridad"
+        >
+          <Download size={14} />
+          <span className="hidden sm:inline">Guardar copia</span>
+        </button>
+        
+        <button 
+          onClick={() => fileInputRef.current && fileInputRef.current.click()} 
+          className="p-2 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
+          title="Restaurar copia de seguridad"
+        >
+          <Upload size={14} />
+          <span className="hidden sm:inline">Restaurar</span>
+        </button>
+        <input 
+          type="file" 
+          ref={fileInputRef} 
+          onChange={importarDatos} 
+          accept=".json" 
+          className="hidden" 
+        />
+      </div>
 
       <div className="max-w-5xl mx-auto relative z-10">
         <header className="text-center mb-10">
@@ -634,15 +664,30 @@ const App = () => {
           <div className={`p-6 rounded-[2.5rem] shadow-lg text-white flex flex-col justify-center relative overflow-hidden transition-all duration-700 ${t.primaryBg}`}>
             <div className="absolute -right-4 -top-4 opacity-20 pointer-events-none"><Target size={110} /></div>
             <span className="text-[10px] font-black uppercase tracking-widest opacity-80 mb-2 z-10">Meta Mensual</span>
-            <div className="flex items-center gap-3 z-10">
-              <input 
-                type="number" 
-                value={currentData.meta} 
-                onChange={(e) => updateCurrentMonth({ meta: Math.max(1, Number(e.target.value)) })} 
-                className="bg-white/20 w-24 text-3xl font-black rounded-xl text-center focus:outline-none placeholder-white/50 transition-all focus:bg-white/30"
-              />
-              <span className="text-lg font-bold">horas</span>
-            </div>
+            {metaCumplida ? (
+              <div className="flex items-center justify-between gap-2 z-10">
+                <span className="text-xl md:text-2xl font-black uppercase tracking-wide leading-tight">
+                  COMPLETO META CUMPLIDA
+                </span>
+                <input 
+                  type="number" 
+                  value={currentData.meta} 
+                  onChange={(e) => updateCurrentMonth({ meta: Math.max(1, Number(e.target.value)) })} 
+                  className="bg-white/20 w-16 text-sm font-black rounded-xl py-1.5 text-center focus:outline-none placeholder-white/50 transition-all focus:bg-white/30 flex-shrink-0"
+                  title="Cambiar meta en horas"
+                />
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 z-10">
+                <input 
+                  type="number" 
+                  value={currentData.meta} 
+                  onChange={(e) => updateCurrentMonth({ meta: Math.max(1, Number(e.target.value)) })} 
+                  className="bg-white/20 w-24 text-3xl font-black rounded-xl text-center focus:outline-none placeholder-white/50 transition-all focus:bg-white/30"
+                />
+                <span className="text-lg font-bold">horas</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -931,34 +976,6 @@ const App = () => {
             </section>
           </div>
         </div>
-      </div>
-
-      {/* BOTONES DISCRETOS Y SUTILES PARA RESPALDO DE DATOS */}
-      <div className="fixed bottom-6 left-6 z-[100] flex gap-2 opacity-50 hover:opacity-100 transition-opacity">
-        <button 
-          onClick={exportarDatos} 
-          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
-          title="Guardar copia de seguridad"
-        >
-          <Download size={14} />
-          <span className="hidden sm:inline">Guardar copia</span>
-        </button>
-        
-        <button 
-          onClick={() => fileInputRef.current && fileInputRef.current.click()} 
-          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
-          title="Restaurar copia de seguridad"
-        >
-          <Upload size={14} />
-          <span className="hidden sm:inline">Restaurar</span>
-        </button>
-        <input 
-          type="file" 
-          ref={fileInputRef} 
-          onChange={importarDatos} 
-          accept=".json" 
-          className="hidden" 
-        />
       </div>
 
       {/* MODAL ACTIVIDAD DEL DÍA */}
