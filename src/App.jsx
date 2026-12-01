@@ -15,6 +15,7 @@ const App = () => {
       primary: "text-gradient bg-gradient-to-r from-[#7a57d1] to-[#e44d9b] bg-clip-text text-transparent font-black",
       primaryBg: "bg-gradient-to-r from-[#7a57d1] to-[#e44d9b]",
       primaryLight: "bg-purple-50",
+      logoBg: "#F4EFFF",
       primaryBorder: "border-purple-100",
       accent: "text-[#e44d9b]",
       accentBg: "bg-gradient-to-r from-purple-50 via-pink-50 to-rose-50",
@@ -34,6 +35,7 @@ const App = () => {
       primary: "text-pink-400",
       primaryBg: "bg-pink-400",
       primaryLight: "bg-pink-50/80",
+      logoBg: "#FDF2F8",
       primaryBorder: "border-pink-100",
       accent: "text-pink-400",
       accentBg: "bg-pink-50",
@@ -53,6 +55,7 @@ const App = () => {
       primary: "text-pink-600",
       primaryBg: "bg-pink-600",
       primaryLight: "bg-pink-50",
+      logoBg: "#FCE7F3",
       primaryBorder: "border-pink-200",
       accent: "text-pink-500",
       accentBg: "bg-pink-100",
@@ -72,6 +75,7 @@ const App = () => {
       primary: "text-rose-600",
       primaryBg: "bg-rose-600",
       primaryLight: "bg-rose-50",
+      logoBg: "#FFE4E6",
       primaryBorder: "border-rose-200",
       accent: "text-rose-500",
       accentBg: "bg-rose-100",
@@ -91,6 +95,7 @@ const App = () => {
       primary: "text-orange-600",
       primaryBg: "bg-orange-600",
       primaryLight: "bg-orange-50",
+      logoBg: "#FFEDD5",
       primaryBorder: "border-orange-200",
       accent: "text-orange-500",
       accentBg: "bg-orange-100",
@@ -110,6 +115,7 @@ const App = () => {
       primary: "text-amber-500",
       primaryBg: "bg-amber-500",
       primaryLight: "bg-amber-50",
+      logoBg: "#FEF3C7",
       primaryBorder: "border-amber-200",
       accent: "text-amber-600",
       accentBg: "bg-amber-100",
@@ -129,6 +135,7 @@ const App = () => {
       primary: "text-amber-800",
       primaryBg: "bg-amber-800",
       primaryLight: "bg-amber-50",
+      logoBg: "#FDE68A",
       primaryBorder: "border-amber-200",
       accent: "text-amber-700",
       accentBg: "bg-amber-100",
@@ -148,6 +155,7 @@ const App = () => {
       primary: "text-emerald-600",
       primaryBg: "bg-emerald-600",
       primaryLight: "bg-emerald-50",
+      logoBg: "#D1FAE5",
       primaryBorder: "border-emerald-200",
       accent: "text-emerald-500",
       accentBg: "bg-emerald-100",
@@ -167,6 +175,7 @@ const App = () => {
       primary: "text-blue-600",
       primaryBg: "bg-blue-600",
       primaryLight: "bg-blue-50",
+      logoBg: "#DBEAFE",
       primaryBorder: "border-blue-200",
       accent: "text-blue-500",
       accentBg: "bg-blue-100",
@@ -186,6 +195,7 @@ const App = () => {
       primary: "text-purple-600",
       primaryBg: "bg-purple-600",
       primaryLight: "bg-purple-50",
+      logoBg: "#F3E8FF",
       primaryBorder: "border-purple-200",
       accent: "text-purple-500",
       accentBg: "bg-purple-100",
@@ -585,8 +595,8 @@ const App = () => {
         <header className="text-center mb-10">
           <div className="inline-flex items-center justify-center mb-3 shadow-sm animate-bounce rounded-full transition-colors duration-500">
             <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Círculo de fondo suave que cambia según el tema */}
-              <circle cx="50" cy="50" r="40" className={`${t.primaryLight} fill-current transition-colors duration-500`} />
+              {/* Círculo de fondo clarito que cambia según el tema */}
+              <circle cx="50" cy="50" r="40" fill={t.logoBg} className="transition-colors duration-500" />
               
               {/* Borde del rostro, ojos y sonrisa menos amplia que cambian de color según el tema */}
               <g className={`${temaActual === 'gradienteEstatico' ? 'text-[#7a57d1]' : t.primary} transition-colors duration-500`}>
