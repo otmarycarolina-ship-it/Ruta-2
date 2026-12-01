@@ -592,11 +592,11 @@ const App = () => {
               xmlns="http://www.w3.org/2000/svg"
               className={temaActual === 'gradienteEstatico' ? "text-[#7a57d1]" : t.primary}
             >
-              <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="7.5" />
-              <circle cx="35.5" cy="39" r="5.5" fill="currentColor" />
-              <circle cx="64.5" cy="39" r="5.5" fill="currentColor" />
+              <circle cx="50" cy="50" r="39" stroke="currentColor" strokeWidth="7.5" />
+              <circle cx="36.5" cy="40" r="5" fill="currentColor" />
+              <circle cx="63.5" cy="40" r="5" fill="currentColor" />
               <path
-                d="M 31 58 Q 50 76 69 58"
+                d="M 35.5 58.5 Q 50 72 64.5 58.5"
                 stroke="currentColor"
                 strokeWidth="7.5"
                 strokeLinecap="round"
