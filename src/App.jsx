@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Calendar as CalendarIcon, Clock, BookOpen, Trash2, Target, 
   Timer, ChevronRight, ChevronLeft, UserPlus, Send, X, Play, Pause, RotateCcw,
-  Palette, CheckCircle2, Bookmark, Download, Upload, Calculator, HelpCircle
+  Palette, CheckCircle2, Bookmark, Download, Upload
 } from 'lucide-react';
 
 const App = () => {
@@ -228,7 +228,6 @@ const App = () => {
 
   const [modalNotaDia, setModalNotaDia] = useState(null);
   const [textoNotaInput, setTextoNotaInput] = useState('');
-  const [showRitmoInfo, setShowRitmoInfo] = useState(false);
 
   const fileInputRef = useRef(null);
 
@@ -520,8 +519,14 @@ const App = () => {
 
   const enviarWhatsApp = () => {
     const mensaje = `📋 *Informe de Servicio* 📋\n\n📅 *Mes:* ${mesActualKey} ${anioActual}\n⏱️ *Horas:* ${horas}h ${minutos}m\n📖 *Cursos Bíblicos:* ${estudiantesVisibles.length}`;
-    const url = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
-    window.open(url, '_blank');
+    const textoCodificado = encodeURIComponent(mensaje);
+    const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (esMovil) {
+      window.location.href = `whatsapp://send?text=${textoCodificado}`;
+    } else {
+      window.open(`https://api.whatsapp.com/send?text=${textoCodificado}`, '_blank');
+    }
   };
 
   const cambiarMes = (direccion) => {
@@ -839,41 +844,13 @@ const App = () => {
                 </div>
 
                 {/* RITMO SEMANAL EQUITATIVO */}
-                <div 
-                  onClick={() => setShowRitmoInfo(!showRitmoInfo)}
-                  className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-slate-100 transition-all relative group"
-                  title="Haz clic para ver cómo se calcula tu ritmo semanal"
-                >
-                  <div className="flex items-center gap-1 mb-0.5">
-                    <p className="text-[9px] font-bold text-slate-400 uppercase">Ritmo Semanal</p>
-                    <HelpCircle size={10} className="text-slate-400" />
-                  </div>
+                <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center justify-center transition-all hover:shadow-inner">
+                  <p className="text-[9px] font-bold text-slate-400 uppercase mb-0.5">Ritmo Semanal</p>
                   <p className={`text-base font-black ${t.primary} transition-colors line-clamp-1`}>
                     {calcularRitmoSemanal()}
                   </p>
                 </div>
               </div>
-
-              {/* POPUP EXPLICATIVO DE RITMO SEMANAL */}
-              {showRitmoInfo && (
-                <div className="mb-6 p-4 bg-purple-50/70 border border-purple-100 rounded-2xl text-left text-xs text-slate-600 animate-in fade-in duration-200 relative">
-                  <button 
-                    onClick={() => setShowRitmoInfo(false)} 
-                    className="absolute top-2 right-2 text-slate-400 hover:text-slate-600"
-                  >
-                    <X size={14} />
-                  </button>
-                  <p className="font-bold text-slate-800 mb-1 flex items-center gap-1">
-                    <Calculator size={14} className={t.primary} /> Ritmo Semanal Equitativo ({infoSemanas.totalSemanas} semanas en el mes)
-                  </p>
-                  <p className="leading-relaxed text-[11px]">
-                    Detecta automáticamente si <strong>{mesActualKey}</strong> tiene <strong>4 o 5 semanas</strong> (de lunes a domingo) y reparte equitativamente las horas que te faltan para tu meta de <strong>{currentData.meta}h</strong> entre las <strong>{infoSemanas.semanasRestantes}</strong> semana(s) restantes (estás en la semana {infoSemanas.semanaActual} de {infoSemanas.totalSemanas}).
-                  </p>
-                  <p className="leading-relaxed text-[11px] font-semibold mt-1.5 text-slate-700">
-                    💡 A medida que registras horas o avanzan las semanas, la cifra se ajusta sola para que llegues a tu meta sin sorpresas al final del mes.
-                  </p>
-                </div>
-              )}
 
               <div className="mb-8 bg-slate-100 h-3 rounded-full overflow-hidden p-0.5">
                 <div 
