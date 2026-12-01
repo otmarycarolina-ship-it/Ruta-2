@@ -218,7 +218,6 @@ const App = () => {
 
   const [modalNotaDia, setModalNotaDia] = useState(null);
   const [textoNotaInput, setTextoNotaInput] = useState('');
-  const [showPromedioInfo, setShowPromedioInfo] = useState(false);
 
   const fileInputRef = useRef(null);
 
@@ -370,40 +369,38 @@ const App = () => {
 
   const { horas, minutos, totalMinutos } = calcularTotales();
 
-  // --- CÁLCULO MATEMÁTICO REAL CON ARRASTRE DE DÉFICIT ACUMULADO ---
-  const calcularPromedioDiario = () => {
+  // --- RITMO SEMANAL EQUITATIVO (4 O 5 SEMANAS CALENDARIO LUNES-DOMINGO) ---
+  const obtenerInfoSemanasMes = () => {
+    const totalSemanas = Math.ceil((primerDiaOffset + totalDiasMes) / 7);
+    const hoyDate = new Date();
+    const esMesActual = hoyDate.getMonth() === mesIndice && hoyDate.getFullYear() === anioActual;
+    const diaReferencia = esMesActual ? hoyDate.getDate() : 1;
+
+    const semanaActual = Math.min(
+      Math.max(Math.ceil((primerDiaOffset + diaReferencia) / 7), 1),
+      totalSemanas
+    );
+
+    const semanasRestantes = Math.max(totalSemanas - semanaActual + 1, 1);
+
+    return { totalSemanas, semanaActual, semanasRestantes };
+  };
+
+  const infoSemanas = obtenerInfoSemanasMes();
+
+  const calcularRitmoSemanal = () => {
     const metaMinutos = (currentData.meta || 1) * 60;
     const minutosFaltantes = Math.max(0, metaMinutos - totalMinutos);
     if (minutosFaltantes === 0) return "¡Meta cumplida!";
 
-    const hoyNum = new Date().getDate();
-    const esMesActual = new Date().getMonth() === mesIndice && new Date().getFullYear() === anioActual;
+    const { semanasRestantes } = infoSemanas;
+    const minPorSemana = Math.ceil(minutosFaltantes / semanasRestantes);
+    const hReq = Math.floor(minPorSemana / 60);
+    const mReq = minPorSemana % 60;
 
-    const horario = currentData.horarioActividades || {};
-    const diasSalidaProgramados = Object.keys(horario).map(Number).sort((a, b) => a - b);
-
-    if (diasSalidaProgramados.length === 0) {
-      const diasRestantesLibres = Array.from({ length: totalDiasMes }, (_, i) => i + 1).filter(d => !esMesActual || d >= hoyNum);
-      if (diasRestantesLibres.length === 0) return "Sin días restantes";
-      const minPorDia = Math.ceil(minutosFaltantes / diasRestantesLibres.length);
-      const hReq = Math.floor(minPorDia / 60);
-      const mReq = minPorDia % 60;
-      return hReq > 0 && mReq > 0 ? `${hReq}h ${mReq}m /día` : hReq > 0 ? `${hReq}h /día` : `${mReq}m /día`;
-    }
-
-    const diasFuturos = diasSalidaProgramados.filter(d => !esMesActual || d >= hoyNum);
-
-    if (diasFuturos.length === 0) {
-      return minutosFaltantes > 0 ? "¡Meta pendiente!" : "¡Completado!";
-    }
-
-    const minPorDia = Math.ceil(minutosFaltantes / diasFuturos.length);
-    const hReq = Math.floor(minPorDia / 60);
-    const mReq = minPorDia % 60;
-
-    if (hReq > 0 && mReq > 0) return `${hReq}h ${mReq}m /día`;
-    if (hReq > 0) return `${hReq}h /día`;
-    return `${mReq}m /día`;
+    if (hReq > 0 && mReq > 0) return `${hReq}h ${mReq}m /sem`;
+    if (hReq > 0) return `${hReq}h /sem`;
+    return `${mReq}m /sem`;
   };
 
   const updateCurrentMonth = (newData) => {
@@ -512,8 +509,14 @@ const App = () => {
 
   const enviarWhatsApp = () => {
     const mensaje = `📋 *Informe de Servicio* 📋\n\n📅 *Mes:* ${mesActualKey} ${anioActual}\n⏱️ *Horas:* ${horas}h ${minutos}m\n📖 *Cursos Bíblicos:* ${estudiantesVisibles.length}`;
-    const url = `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
-    window.open(url, '_blank');
+    const textoCodificado = encodeURIComponent(mensaje);
+    const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+    if (esMovil) {
+      window.location.href = `whatsapp://send?text=${textoCodificado}`;
+    } else {
+      window.open(`https://api.whatsapp.com/send?text=${textoCodificado}`, '_blank');
+    }
   };
 
   const cambiarMes = (direccion) => {
@@ -548,33 +551,36 @@ const App = () => {
   };
 
   const importarDatos = (event) => {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-
     const fileReader = new FileReader();
-    fileReader.readAsText(file, "UTF-8");
-    fileReader.onload = (e) => {
-      try {
-        const parsedData = JSON.parse(e.target.result);
-        if (parsedData.datosMensuales) {
-          setDatosMensuales(parsedData.datosMensuales);
-          localStorage.setItem('sakura_data_v7', JSON.stringify(parsedData.datosMensuales));
+    if (event.target.files && event.target.files[0]) {
+      fileReader.readAsText(event.target.files[0], "UTF-8");
+      fileReader.onload = (e) => {
+        try {
+          const parsedData = JSON.parse(e.target.result);
+          if (parsedData && typeof parsedData === 'object' && (parsedData.datosMensuales || parsedData.estudiantesGlobales || parsedData.temaActual)) {
+            if (parsedData.datosMensuales) {
+              setDatosMensuales(parsedData.datosMensuales);
+              localStorage.setItem('sakura_data_v7', JSON.stringify(parsedData.datosMensuales));
+            }
+            if (parsedData.estudiantesGlobales) {
+              setEstudiantesGlobales(parsedData.estudiantesGlobales);
+              localStorage.setItem('sakura_estudiantes_v1', JSON.stringify(parsedData.estudiantesGlobales));
+            }
+            if (parsedData.temaActual && temas[parsedData.temaActual]) {
+              setTemaActual(parsedData.temaActual);
+              localStorage.setItem('sakura_theme', parsedData.temaActual);
+            }
+            alert("¡Datos restaurados con éxito!");
+          } else {
+            alert("El archivo seleccionado no es un respaldo válido de Registro de Servicio.");
+          }
+        } catch (error) {
+          alert("Error al leer el archivo de respaldo.");
+        } finally {
+          event.target.value = '';
         }
-        if (parsedData.estudiantesGlobales) {
-          setEstudiantesGlobales(parsedData.estudiantesGlobales);
-          localStorage.setItem('sakura_estudiantes_v1', JSON.stringify(parsedData.estudiantesGlobales));
-        }
-        if (parsedData.temaActual && temas[parsedData.temaActual]) {
-          setTemaActual(parsedData.temaActual);
-          localStorage.setItem('sakura_theme', parsedData.temaActual);
-        }
-        alert("¡Datos restaurados con éxito!");
-      } catch (error) {
-        alert("Error al leer el archivo de respaldo.");
-      } finally {
-        event.target.value = '';
-      }
-    };
+      };
+    }
   };
 
   const hoy = new Date();
@@ -594,9 +600,8 @@ const App = () => {
       )}
 
       <div className="max-w-5xl mx-auto relative z-10">
-        <header className="text-center mb-8">
+        <header className="text-center mb-10">
           <div className={`inline-flex items-center justify-center p-3 rounded-full ${t.primaryLight} mb-3 shadow-sm transition-colors animate-bounce`}>
-            {/* LOGO ORIGINAL EXACTAMENTE IGUAL A LA SEGUNDA IMAGEN */}
             <svg 
               width="44" 
               height="44" 
@@ -614,23 +619,23 @@ const App = () => {
           </h1>
           <p className="text-slate-500 font-medium mt-1 tracking-wide text-sm md:text-base">Organiza tu actividad mensual de forma práctica</p>
 
-          {/* BOTONES DISCRETOS Y SUTILES ARRIBA PARA RESPALDO DE DATOS */}
-          <div className="mt-4 flex items-center justify-center gap-2 opacity-75 hover:opacity-100 transition-opacity">
+          {/* RESPALDO DE DATOS ARRIBA PARA EVITAR LA MARCA DE AGUA */}
+          <div className="mt-4 flex justify-center gap-2">
             <button 
               onClick={exportarDatos} 
-              className="px-3 py-1.5 bg-white/85 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1.5 text-[11px] font-medium active:scale-95"
+              className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
               title="Guardar copia de seguridad"
             >
-              <Download size={13} />
+              <Download size={14} />
               <span>Guardar copia</span>
             </button>
             
             <button 
               onClick={() => fileInputRef.current && fileInputRef.current.click()} 
-              className="px-3 py-1.5 bg-white/85 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1.5 text-[11px] font-medium active:scale-95"
+              className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
               title="Restaurar copia de seguridad"
             >
-              <Upload size={13} />
+              <Upload size={14} />
               <span>Restaurar</span>
             </button>
             <input 
@@ -870,42 +875,14 @@ const App = () => {
                   <p className="text-2xl font-black">{porcentaje.toFixed(0)}%</p>
                 </div>
 
-                {/* HERRAMIENTA UTILITARIA DE PROMEDIO CON ARRASTRE */}
-                <div 
-                  onClick={() => setShowPromedioInfo(!showPromedioInfo)}
-                  className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center justify-center cursor-pointer hover:bg-slate-100 transition-all relative group"
-                  title="Haz clic para ver cómo se calcula"
-                >
-                  <div className="flex items-center gap-1 mb-0.5">
-                    <p className="text-[9px] font-bold text-slate-400 uppercase">Promedio Diario</p>
-                    <HelpCircle size={10} className="text-slate-400" />
-                  </div>
+                {/* RITMO SEMANAL EQUITATIVO */}
+                <div className="p-4 bg-slate-50 border border-slate-100 rounded-2xl flex flex-col items-center justify-center transition-all hover:shadow-inner">
+                  <p className="text-[9px] font-bold text-slate-400 uppercase mb-0.5">Ritmo Semanal</p>
                   <p className={`text-base font-black ${t.primary} transition-colors line-clamp-1`}>
-                    {calcularPromedioDiario()}
+                    {calcularRitmoSemanal()}
                   </p>
                 </div>
               </div>
-
-              {/* POPUP EXPLICATIVO */}
-              {showPromedioInfo && (
-                <div className="mb-6 p-4 bg-purple-50/70 border border-purple-100 rounded-2xl text-left text-xs text-slate-600 animate-in fade-in duration-200 relative">
-                  <button 
-                    onClick={() => setShowPromedioInfo(false)} 
-                    className="absolute top-2 right-2 text-slate-400 hover:text-slate-600"
-                  >
-                    <X size={14} />
-                  </button>
-                  <p className="font-bold text-slate-800 mb-1 flex items-center gap-1">
-                    <Calculator size={14} className={t.primary} /> Promedio con Arrastre de Déficit Inteligente
-                  </p>
-                  <p className="leading-relaxed text-[11px]">
-                    Divide estrictamente las horas que te faltan para tu meta exclusivamente entre los <strong>días de salida programados que te quedan por delante</strong>.
-                  </p>
-                  <p className="leading-relaxed text-[11px] font-semibold mt-1.5 text-slate-700">
-                    💡 Si en algún día de salida hiciste menos horas de las indicadas, ese déficit no se pierde: <strong>se suma automáticamente a las horas restantes</strong> y se reparte de inmediato en tu próxima salida para que alcances la meta de forma exacta y confiable.
-                  </p>
-                </div>
-              )}
 
               <div className="mb-8 bg-slate-100 h-3 rounded-full overflow-hidden p-0.5">
                 <div 
