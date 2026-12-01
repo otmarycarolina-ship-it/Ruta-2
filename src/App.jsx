@@ -585,34 +585,6 @@ const App = () => {
         ></div>
       )}
 
-      {/* BOTONES DISCRETOS Y SUTILES PARA RESPALDO DE DATOS */}
-      <div className="fixed top-6 right-6 z-[100] flex gap-2 opacity-50 hover:opacity-100 transition-opacity">
-        <button 
-          onClick={exportarDatos} 
-          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
-          title="Guardar copia de seguridad"
-        >
-          <Download size={14} />
-          <span className="hidden sm:inline">Guardar copia</span>
-        </button>
-        
-        <button 
-          onClick={() => fileInputRef.current && fileInputRef.current.click()} 
-          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
-          title="Restaurar copia de seguridad"
-        >
-          <Upload size={14} />
-          <span className="hidden sm:inline">Restaurar</span>
-        </button>
-        <input 
-          type="file" 
-          ref={fileInputRef} 
-          onChange={importarDatos} 
-          accept=".json" 
-          className="hidden" 
-        />
-      </div>
-
       <div className="max-w-5xl mx-auto relative z-10">
         <header className="text-center mb-10">
           <div className={`inline-flex items-center justify-center p-3 rounded-full ${t.primaryLight} mb-3 shadow-sm transition-colors animate-bounce`}>
@@ -978,6 +950,34 @@ const App = () => {
             </section>
           </div>
         </div>
+      </div>
+
+      {/* BOTONES DISCRETOS Y SUTILES PARA RESPALDO DE DATOS */}
+      <div className="fixed bottom-6 left-6 z-[100] flex gap-2 opacity-50 hover:opacity-100 transition-opacity">
+        <button 
+          onClick={exportarDatos} 
+          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
+          title="Guardar copia de seguridad"
+        >
+          <Download size={14} />
+          <span className="hidden sm:inline">Guardar copia</span>
+        </button>
+        
+        <button 
+          onClick={() => fileInputRef.current && fileInputRef.current.click()} 
+          className="p-2.5 bg-white/80 hover:bg-white text-slate-600 rounded-xl shadow-sm border border-slate-200 transition-all flex items-center gap-1 text-[11px] font-medium"
+          title="Restaurar copia de seguridad"
+        >
+          <Upload size={14} />
+          <span className="hidden sm:inline">Restaurar</span>
+        </button>
+        <input 
+          type="file" 
+          ref={fileInputRef} 
+          onChange={importarDatos} 
+          accept=".json" 
+          className="hidden" 
+        />
       </div>
 
       {/* MODAL ACTIVIDAD DEL DÍA */}
