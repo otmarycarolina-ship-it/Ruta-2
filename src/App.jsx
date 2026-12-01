@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Calendar as CalendarIcon, Clock, BookOpen, Trash2, Target, 
   Timer, ChevronRight, ChevronLeft, UserPlus, Send, X, Play, Pause, RotateCcw,
-  Palette, CheckCircle2, Bookmark, Download, Upload, Calculator, HelpCircle
+  Palette, CheckCircle2, Bookmark, Download, Upload, Calculator, HelpCircle, Smile
 } from 'lucide-react';
 
 const App = () => {
@@ -380,11 +380,9 @@ const App = () => {
     const esMesActual = new Date().getMonth() === mesIndice && new Date().getFullYear() === anioActual;
 
     const horario = currentData.horarioActividades || {};
-    // Todos los días de salida que marcaste en el mes ordenados
     const diasSalidaProgramados = Object.keys(horario).map(Number).sort((a, b) => a - b);
 
     if (diasSalidaProgramados.length === 0) {
-      // Si no marcó actividades, usa los días que faltan del mes
       const diasRestantesLibres = Array.from({ length: totalDiasMes }, (_, i) => i + 1).filter(d => !esMesActual || d >= hoyNum);
       if (diasRestantesLibres.length === 0) return "Sin días restantes";
       const minPorDia = Math.ceil(minutosFaltantes / diasRestantesLibres.length);
@@ -393,14 +391,12 @@ const App = () => {
       return hReq > 0 && mReq > 0 ? `${hReq}h ${mReq}m /día` : hReq > 0 ? `${hReq}h /día` : `${mReq}m /día`;
     }
 
-    // Filtrar los días de salida que faltan (desde hoy en adelante)
     const diasFuturos = diasSalidaProgramados.filter(d => !esMesActual || d >= hoyNum);
 
     if (diasFuturos.length === 0) {
       return minutosFaltantes > 0 ? "¡Meta pendiente!" : "¡Completado!";
     }
 
-    // Dividir exactamente los minutos que faltan entre los días de salida que quedan por delante
     const minPorDia = Math.ceil(minutosFaltantes / diasFuturos.length);
     const hReq = Math.floor(minPorDia / 60);
     const mReq = minPorDia % 60;
@@ -588,18 +584,7 @@ const App = () => {
       <div className="max-w-5xl mx-auto relative z-10">
         <header className="text-center mb-10">
           <div className={`inline-flex items-center justify-center p-3 rounded-full ${t.primaryLight} mb-3 shadow-sm transition-colors animate-bounce`}>
-            {/* LOGO ORIGINAL EXACTAMENTE IGUAL A LA SEGUNDA IMAGEN */}
-            <svg 
-              width="44" 
-              height="44" 
-              viewBox="0 0 100 100" 
-              className={temaActual === 'gradienteEstatico' ? "text-[#7a57d1]" : t.primary}
-            >
-              <circle cx="50" cy="50" r="41" fill="none" stroke="currentColor" strokeWidth="8.5" />
-              <circle cx="34" cy="37" r="6.5" fill="currentColor" />
-              <circle cx="66" cy="37" r="6.5" fill="currentColor" />
-              <path d="M 28 58 Q 50 82 72 58" fill="none" stroke="currentColor" strokeWidth="8.5" strokeLinecap="round" />
-            </svg>
+            <Smile size={42} strokeWidth={2.5} className={temaActual === 'gradienteEstatico' ? "text-[#7a57d1]" : t.primary} />
           </div>
           <h1 className="text-3xl md:text-5xl font-extrabold text-slate-800 tracking-tight">
             Registro de <span className={temaActual === 'gradienteEstatico' ? "bg-gradient-to-r from-[#7a57d1] to-[#e44d9b] bg-clip-text text-transparent font-black" : `${t.primary} transition-colors`}>Servicio</span>
