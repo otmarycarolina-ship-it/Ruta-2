@@ -370,7 +370,6 @@ const App = () => {
 
   const { horas, minutos, totalMinutos } = calcularTotales();
 
-  // --- CÁLCULO MATEMÁTICO REAL CON ARRASTRE DE DÉFICIT ACUMULADO ---
   const calcularPromedioDiario = () => {
     const metaMinutos = (currentData.meta || 1) * 60;
     const minutosFaltantes = Math.max(0, metaMinutos - totalMinutos);
@@ -592,11 +591,11 @@ const App = () => {
               xmlns="http://www.w3.org/2000/svg"
               className={temaActual === 'gradienteEstatico' ? "text-[#7a57d1]" : t.primary}
             >
-              <circle cx="50" cy="50" r="33" stroke="currentColor" strokeWidth="10.5" />
-              <circle cx="39" cy="41.5" r="5.2" fill="currentColor" />
-              <circle cx="61" cy="41.5" r="5.2" fill="currentColor" />
+              <circle cx="50" cy="50" r="38" stroke="currentColor" strokeWidth="9.5" />
+              <circle cx="37.5" cy="41.5" r="5.5" fill="currentColor" />
+              <circle cx="62.5" cy="41.5" r="5.5" fill="currentColor" />
               <path
-                d="M 36.5 55.5 Q 50 67.5 63.5 55.5"
+                d="M 35.5 56 Q 50 71.5 64.5 56"
                 stroke="currentColor"
                 strokeWidth="9.5"
                 strokeLinecap="round"
