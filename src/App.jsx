@@ -583,20 +583,18 @@ const App = () => {
 
       <div className="max-w-5xl mx-auto relative z-10">
         <header className="text-center mb-10">
-          <div className="inline-flex items-center justify-center mb-3 shadow-sm animate-bounce rounded-full">
+          <div className="inline-flex items-center justify-center mb-3 shadow-sm animate-bounce rounded-full transition-colors duration-500">
             <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              {/* Círculo de fondo suave */}
-              <circle cx="50" cy="50" r="40" fill="#F4EFFF" />
+              {/* Círculo de fondo suave que cambia según el tema */}
+              <circle cx="50" cy="50" r="40" className={`${t.primaryLight} fill-current transition-colors duration-500`} />
               
-              {/* Borde del rostro */}
-              <circle cx="50" cy="50" r="23" stroke="#7A4FE4" strokeWidth="5.5" />
-              
-              {/* Ojos (distancia y tamaño) */}
-              <circle cx="43" cy="42" r="3" fill="#7A4FE4" />
-              <circle cx="57" cy="42" r="3" fill="#7A4FE4" />
-              
-              {/* Boca sonriente */}
-              <path d="M 39 53 Q 50 63 61 53" stroke="#7A4FE4" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+              {/* Borde del rostro, ojos y sonrisa menos amplia que cambian de color según el tema */}
+              <g className={`${temaActual === 'gradienteEstatico' ? 'text-[#7a57d1]' : t.primary} transition-colors duration-500`}>
+                <circle cx="50" cy="50" r="23" stroke="currentColor" strokeWidth="5.5" />
+                <circle cx="43" cy="42" r="3" fill="currentColor" />
+                <circle cx="57" cy="42" r="3" fill="currentColor" />
+                <path d="M 41 53 Q 50 61 59 53" stroke="currentColor" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+              </g>
             </svg>
           </div>
           <h1 className="text-3xl md:text-5xl font-extrabold text-slate-800 tracking-tight">
