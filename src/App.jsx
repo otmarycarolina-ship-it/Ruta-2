@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Calendar as CalendarIcon, Clock, BookOpen, Trash2, Target, 
   Timer, ChevronRight, ChevronLeft, UserPlus, Send, X, Play, Pause, RotateCcw,
-  Palette, CheckCircle2, Bookmark, Download, Upload, Calculator, HelpCircle, Smile
+  Palette, CheckCircle2, Bookmark, Download, Upload, Calculator, HelpCircle
 } from 'lucide-react';
 
 const App = () => {
@@ -584,7 +584,24 @@ const App = () => {
       <div className="max-w-5xl mx-auto relative z-10">
         <header className="text-center mb-10">
           <div className={`inline-flex items-center justify-center p-3 rounded-full ${t.primaryLight} mb-3 shadow-sm transition-colors animate-bounce`}>
-            <Smile size={42} strokeWidth={2.5} className={temaActual === 'gradienteEstatico' ? "text-[#7a57d1]" : t.primary} />
+            <svg
+              width="42"
+              height="42"
+              viewBox="0 0 100 100"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              className={temaActual === 'gradienteEstatico' ? "text-[#7a57d1]" : t.primary}
+            >
+              <circle cx="50" cy="50" r="40" stroke="currentColor" strokeWidth="7.5" />
+              <circle cx="35.5" cy="39" r="5.5" fill="currentColor" />
+              <circle cx="64.5" cy="39" r="5.5" fill="currentColor" />
+              <path
+                d="M 31 58 Q 50 76 69 58"
+                stroke="currentColor"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+            </svg>
           </div>
           <h1 className="text-3xl md:text-5xl font-extrabold text-slate-800 tracking-tight">
             Registro de <span className={temaActual === 'gradienteEstatico' ? "bg-gradient-to-r from-[#7a57d1] to-[#e44d9b] bg-clip-text text-transparent font-black" : `${t.primary} transition-colors`}>Servicio</span>
